@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Master - Find Your Dream Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .section-title {
+            font-size: 2.25rem; /* 36px */
+            font-weight: 700;
+            color: #040459; /* A dark blue matching the theme */
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        .section-subtitle {
+            text-align: center;
+            color: #040459;
+            margin-bottom: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+        }
+        .custom-orange {
+            background-color: #FF7142;
+        }
+        .custom-orange-text {
+            color: #FF7142;
+        }
+        .custom-dark-blue {
+             background-color: #040459;
+        }
+        .custom-dark-blue-text {
+             color: #040459;
+        }
+        .info-card {
+            background-color: white;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border: 1px solid #1f2937; /* Black stroke */
+        }
+        /* Styles for hiding the scrollbar on the manual slider */
+        .slider-container::-webkit-scrollbar {
+            display: none; /* Hide scrollbar for Chrome, Safari and Opera */
+        }
+        .slider-container {
+          -ms-overflow-style: none;  /* IE and Edge */
+          scrollbar-width: none;  /* Firefox */
+        }
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+        }
+        /* Custom styles for range sliders */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type=range]:focus {
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #d1d5db; /* Gray track */
+            border-radius: 3px;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #040459; /* Dark blue thumb */
+            cursor: pointer;
+            margin-top: -7px; /* Position thumb on the track */
+        }
+
+        input[type=range]::-moz-range-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #d1d5db;
+            border-radius: 3px;
+        }
+
+        input[type=range]::-moz-range-thumb {
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #040459;
+            cursor: pointer;
+            border: none;
+        }
+         /* Style for active category button */
+        .category-btn.active {
+            color: #FF7142;
+            border-bottom-color: #FF7142;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-4">
+                    <div class="w-20 h-20 flex items-center justify-center">
+                         <img src="Images/logo1.png" alt="Property Master Logo" class="w-20 h-20">
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold custom-dark-blue-text">Property Master</h1>
+                        <div class="flex items-center text-gray-500">
+                            <span>All India</span>
+                            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-12">
+                    <nav class="hidden md:flex items-center space-x-8 text-lg font-semibold custom-dark-blue-text">
+                        <a href="listings.html?listing_type=Sell%20Property" class="hover:custom-orange-text">For Buyers</a>
+                        <a href="listings.html?listing_type=Rent%20/%20Lease%20Property" class="hover:custom-orange-text">For Tenants</a>
+                        <a href="sell_property.html" class="hover:custom-orange-text">For Owner</a>
+                        <a href="sell_property.html" class="hover:custom-orange-text">For Dealer/Builder</a>
+                    </nav>
+                    <div class="relative">
+                        <a href="#" id="loginBtn" class="block">
+                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center hover:bg-orange-200 transition">
+                                <svg class="w-6 h-6 custom-dark-blue-text" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                            </div>
+                        </a>
+                        <div id="userMenu" class="hidden absolute top-full right-0 mt-2 w-60 bg-white rounded-lg shadow-xl z-50 border">
+                            <div class="p-4 border-b">
+                                <p class="text-sm text-gray-500">Signed in as:</p>
+                                <p id="userMenuEmail" class="font-semibold text-sm custom-dark-blue-text truncate">user@example.com</p>
+                            </div>
+                            <div class="p-2">
+                                <a href="#" id="signOutBtn" class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded">
+                                    Sign Out
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="container mx-auto px-4 sm:px-6 lg:px-8 py-12 transition-all duration-300">
+
+        <section class="mb-16">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div id="categoryButtons" class="flex flex-wrap items-center justify-center gap-4 md:gap-8 mb-6 custom-dark-blue-text font-medium">
+                    <button data-category="Buy" class="category-btn hover:custom-orange-text pb-2 border-b-2 border-transparent hover:border-orange-500 active">Buy</button>
+                    <button data-category="Rent" class="category-btn hover:custom-orange-text pb-2 border-b-2 border-transparent hover:border-orange-500">Rent</button>
+                    <button data-category="New Launch" class="category-btn hover:custom-orange-text pb-2 border-b-2 border-transparent hover:border-orange-500">New Launch</button>
+                    <button data-category="Commercial" class="category-btn hover:custom-orange-text pb-2 border-b-2 border-transparent hover:border-orange-500">Commercial</button>
+                    <button data-category="Plot/Lands" class="category-btn hover:custom-orange-text pb-2 border-b-2 border-transparent hover:border-orange-500">Plot/Lands</button>
+                    <button data-category="Projects" class="category-btn hover:custom-orange-text pb-2 border-b-2 border-transparent hover:border-orange-500">Projects</button>
+                </div>
+                <div class="relative">
+                    <input type="text" id="searchInput" placeholder="Search..." class="w-full text-lg py-4 px-6 rounded-full border-2 border-[#FF7142] focus:ring-2 focus:ring-[#FF7142] focus:border-[#FF7142] transition duration-300">
+                    <button id="searchButton" class="absolute right-2 top-1/2 -translate-y-1/2 custom-orange text-white font-bold py-3 px-8 rounded-full hover:bg-orange-600 transition">Search</button>
+                </div>
+            </div>
+        </section>
+
+
+        <section class="mb-20">
+            <div class="slider-container flex overflow-x-auto space-x-8 pb-4 cursor-grab">
+                
+                <a href="listings.html?listing_type=Sell%20Property&property_group=Residential" class="text-center group flex-shrink-0" style="width: 260px;">
+                    <img src="Images/Untitled design.png" alt="Buying A Home" class="rounded-xl shadow-md mb-4 mx-auto w-full h-auto object-cover">
+                    <h3 class="text-lg font-semibold custom-dark-blue-text">Buying A Home</h3>
+                </a>
+                
+                <a href="listings.html?listing_type=Rent%20/%20Lease%20Property&property_group=Residential" class="text-center group flex-shrink-0" style="width: 260px;">
+                    <img src="Images/Untitled design (1).png" alt="Rent A Home" class="rounded-xl shadow-md mb-4 mx-auto w-full h-auto object-cover">
+                    <h3 class="text-lg font-semibold custom-dark-blue-text">Rent A Home</h3>
+                </a>
+                
+                <a href="sell_property.html" class="text-center group flex-shrink-0" style="width: 260px;">
+                    <img src="Images/Untitled design (2).png" alt="Sell/Rent Your Property" class="rounded-xl shadow-md mb-4 mx-auto w-full h-auto object-cover">
+                    <h3 class="text-lg font-semibold custom-dark-blue-text">Sell/Rent Property</h3>
+                </a>
+
+                <a href="listings.html?property_group=Plot/Land" class="text-center group flex-shrink-0" style="width: 260px;">
+                    <img src="Images/Untitled design (3).png" alt="Plots/Land" class="rounded-xl shadow-md mb-4 mx-auto w-full h-auto object-cover">
+                    <h3 class="text-lg font-semibold custom-dark-blue-text">Plots/Land</h3>
+                </a>
+                
+                <a href="listings.html?listing_type=Sell%20Property&property_group=Commercial" class="text-center group flex-shrink-0" style="width: 260px;">
+                    <img src="Images/Untitled design (6).png" alt="Buying Commercial" class="rounded-xl shadow-md mb-4 mx-auto w-full h-auto object-cover">
+                    <h3 class="text-lg font-semibold custom-dark-blue-text">Buying Commercial</h3>
+                </a>
+                
+                <a href="listings.html?listing_type=Rent%20/%20Lease%20Property&property_group=Commercial" class="text-center group flex-shrink-0" style="width: 260px;">
+                    <img src="Images/Untitled design (7).png" alt="Lease Commercial" class="rounded-xl shadow-md mb-4 mx-auto w-full h-auto object-cover">
+                    <h3 class="text-lg font-semibold custom-dark-blue-text">Lease Commercial</h3>
+                </a>
+                
+                <a href="listings.html?listing_type=Sell%20Property" class="text-center group flex-shrink-0" style="width: 260px;">
+                    <img src="Images/Untitled design (8).png" alt="Invest in Real Estate" class="rounded-xl shadow-md mb-4 mx-auto w-full h-auto object-cover">
+                    <h3 class="text-lg font-semibold custom-dark-blue-text">Invest In Real Estate</h3>
+                </a>
+                
+            </div>
+        </section>
+
+        <section class="mb-40" style="max-width: 1234px; margin-left: auto; margin-right: auto;">
+            <div class="custom-orange rounded-3xl p-8 md:p-12 border-2 border-black" style="height: 287px;">
+                <div class="max-w-4xl">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-2 text-left">Use A Popular Tool</h2>
+                    <p class="text-lg text-orange-100 text-left">Go From Browsing To Buying</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 w-full justify-items-center mx-auto -mt-[120px]">
+                <div id="budgetCalcBtn" class="bg-white p-6 rounded-2xl text-center shadow-xl transition hover:scale-105 hover:shadow-2xl flex flex-col justify-center items-center cursor-pointer" style="width: 228px; height: 219px;">
+                    <img src="Images/+.png" alt="Budget Calculator" class="h-20 mx-auto mb-4">
+                    <h3 class="text-xl font-bold custom-dark-blue-text mb-1">Budget Calculator</h3>
+                    <p class="text-gray-500 text-sm">Check For Affordability Range For Buying Home</p>
+                </div>
+                <div id="emiCalcBtn" class="bg-white p-6 rounded-2xl text-center shadow-xl transition hover:scale-105 hover:shadow-2xl flex flex-col justify-center items-center cursor-pointer" style="width: 228px; height: 219px;">
+                    <img src="Images/+ (1).png" alt="EMI Calculator" class="h-20 mx-auto mb-4">
+                    <h3 class="text-xl font-bold custom-dark-blue-text mb-1">EMI Calculator</h3>
+                    <p class="text-gray-500 text-sm">Calculate Your Home Loan EMI</p>
+                </div>
+                <div id="eligibilityCalcBtn" class="bg-white p-6 rounded-2xl text-center shadow-xl transition hover:scale-105 hover:shadow-2xl flex flex-col justify-center items-center cursor-pointer" style="width: 228px; height: 219px;">
+                    <img src="Images/+ (2).png" alt="Loan Eligibility" class="h-20 mx-auto mb-4">
+                    <h3 class="text-xl font-bold custom-dark-blue-text mb-1">Loan Eligibility</h3>
+                    <p class="text-gray-500 text-sm">See What You Can Borrow For Your Home</p>
+                </div>
+                <div id="areaConvBtn" class="bg-white p-6 rounded-2xl text-center shadow-xl transition hover:scale-105 hover:shadow-2xl flex flex-col justify-center items-center cursor-pointer" style="width: 228px; height: 219px;">
+                    <img src="Images/+ (3).png" alt="Area Converter" class="h-20 mx-auto mb-4">
+                    <h3 class="text-xl font-bold custom-dark-blue-text mb-1">Area Converter</h3>
+                    <p class="text-gray-500 text-sm">Convert One Area Into Any Other Easily</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="space-y-32 mb-20">
+            <h3 class="section-subtitle">ALL PROPERTY NEEDS - ONE PORTAL</h3>
+            <h2 class="section-title -mt-8">FIND BETTER PLACE TO LIVE, WORK<br>AND WONDER...</h2>
+        
+            <div class="relative w-full max-w-6xl mx-auto" style="height: 387px;">
+                <img src="Images/Untitled design.png" alt="Living room" class="absolute top-0 left-0 rounded-2xl shadow-xl" style="width: 687px; height: 387px; object-fit: cover;">
+                <div class="info-card absolute top-1/2 transform -translate-y-1/2 flex flex-col justify-center" style="width: 460px; height: 297px; right: 150px;">
+                    <p class="custom-orange-text font-semibold mb-1 text-base">BUY A HOME</p>
+                    <h3 class="text-[32px] font-bold custom-dark-blue-text mb-2 leading-tight">FIND, BUY & OWN YOUR DREAM HOME</h3>
+                    <p class="custom-dark-blue-text mb-4 text-base leading-tight">Explore from Apartment Land, Builder Floor, Villas and more</p>
+                    <a href="listings.html" class="custom-orange text-white font-bold rounded-full hover:bg-orange-600 transition flex items-center justify-center" style="width: 162px; height: 45px;">Explore Buying</a>
+                </div>
+            </div>
+
+            <div class="custom-orange rounded-3xl p-8 md:p-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-10">NEW LAUNCHED PROJECTS</h2>
+                
+                <div id="new-launch-slider" class="slider-container flex overflow-x-auto space-x-8 pb-4 cursor-grab">
+                    <p id="new-launch-loader" class="text-white text-lg w-full text-center">Loading new projects...</p>
+                </div>
+            </div>
+
+             <div class="relative w-full max-w-6xl mx-auto" style="height: 387px;">
+                <img src="Images/Untitled design (3).png" alt="Aerial view of plots" class="absolute top-0 left-0 rounded-2xl shadow-xl" style="width: 687px; height: 387px; object-fit: cover;">
+                <div class="info-card absolute top-1/2 transform -translate-y-1/2 flex flex-col justify-center" style="width: 460px; height: 297px; right: 150px;">
+                    <p class="custom-orange-text font-semibold mb-1 text-base">BUY PLOTS/LAND</p>
+                    <h3 class="text-[30px] font-bold custom-dark-blue-text mb-2 leading-tight">RESIDENTIAL & COMMERCIAL PLOT/LAND</h3>
+                    <p class="custom-dark-blue-text mb-4 text-base leading-tight">Explore Residential, Agricultural, Industrial and Commercial Plots/Land</p>
+                    <a href="listings.html" class="custom-orange text-white font-bold rounded-full hover:bg-orange-600 transition flex items-center justify-center" style="width: 162px; height: 45px;">Explore Buying</a>
+                </div>
+            </div>
+
+            <div id="sell-rent-section" class="relative w-full max-w-6xl mx-auto" style="height: 387px;">
+                <img src="Images/Untitled design (2).png" alt="Person taking photo of room" class="absolute top-0 right-0 rounded-2xl shadow-xl" style="width: 687px; height: 387px; object-fit: cover;">
+                <div class="info-card absolute top-1/2 transform -translate-y-1/2 flex flex-col justify-center" style="width: 460px; height: 297px; left: 150px;">
+                    <h3 class="text-[32px] font-bold custom-dark-blue-text mb-2 leading-tight">Sell or rent faster at the right price!</h3>
+                    <p class="custom-dark-blue-text mb-4 text-base leading-tight">List your property now</p>
+                    <a href="sell_property.html" class="custom-orange text-white font-bold rounded-full hover:bg-orange-600 transition flex items-center justify-center" style="width: 243px; height: 45px;">POST PROPERTY IT'S FREE</a>
+                </div>
+            </div>
+
+             <h3 class="section-subtitle pt-12">COMMERCIAL SPACES</h3>
+            <h2 class="section-title -mt-8">Choose from a wide variety of<br>commercial properties</h2>
+
+            <div class="relative w-full max-w-6xl mx-auto" style="height: 387px;">
+                <img src="Images/Untitled design (6).png" alt="Modern office building" class="absolute top-0 left-0 rounded-2xl shadow-xl" style="width: 687px; height: 387px; object-fit: cover;">
+                <div class="info-card absolute top-1/2 transform -translate-y-1/2 flex flex-col justify-center" style="width: 460px; height: 297px; right: 150px;">
+                    <p class="custom-orange-text font-semibold mb-1 text-base">BUY FOR COMMERCIAL USE</p>
+                    <h3 class="text-[32px] font-bold custom-dark-blue-text mb-2 leading-tight">Buy a Commercial property</h3>
+                    <p class="custom-dark-blue-text mb-4 text-base leading-tight">Explore from Office Spaces, Co-working spaces, Retail Shops, Land, Factories and more</p>
+                    <a href="listings.html" class="custom-orange text-white font-bold rounded-full hover:bg-orange-600 transition flex items-center justify-center" style="width: 162px; height: 45px;">Explore Buying</a>
+                </div>
+            </div>
+
+             <div class="relative w-full max-w-6xl mx-auto" style="height: 387px;">
+                <img src="Images/Untitled design (7).png" alt="Modern office interior" class="absolute top-0 right-0 rounded-2xl shadow-xl" style="width: 687px; height: 387px; object-fit: cover;">
+                <div class="info-card absolute top-1/2 transform -translate-y-1/2 flex flex-col justify-center" style="width: 460px; height: 297px; left: 150px;">
+                    <p class="custom-orange-text font-semibold mb-1 text-base">LEASE FOR COMMERCIAL USE</p>
+                    <h3 class="text-[32px] font-bold custom-dark-blue-text mb-2 leading-tight">Lease a Commercial property</h3>
+                    <p class="custom-dark-blue-text mb-4 text-base leading-tight">Explore from Office Spaces, Co-working spaces, Retail Shops, Land, Factories and more</p>
+                    <a href="listings.html" class="custom-orange text-white font-bold rounded-full hover:bg-orange-600 transition flex items-center justify-center" style="width: 162px; height: 45px;">Explore Buying</a>
+                </div>
+            </div>
+
+        </section>
+        
+    </main>
+
+    <footer class="custom-dark-blue text-gray-300">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-8">
+                
+                <div>
+                    <a href="index.html" class="flex items-center space-x-2 mb-4">
+                        <img src="Images/logo1.png" alt="Property Master Logo" class="w-16 h-16">
+                        <span class="text-2xl font-bold text-white">Property Master</span>
+                    </a>
+                    <p class="text-gray-400 mb-6">Find your dream property, faster.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white" aria-label="Facebook"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg></a>
+                        <a href="#" class="text-gray-400 hover:text-white" aria-label="Twitter"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M22.46 6c-.77.35-1.6.58-2.46.67.88-.53 1.56-1.37 1.88-2.38-.83.49-1.75.85-2.72 1.04C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.38 3 4.79c-.37.63-.58 1.37-.58 2.15 0 1.49.75 2.81 1.91 3.56-.71 0-1.37-.22-1.95-.54v.03c0 2.08 1.48 3.82 3.44 4.21a4.22 4.22 0 0 1-1.94.07 4.28 4.28 0 0 0 4 2.98 8.521 8.521 0 0 1-5.33 1.84c-.34 0-.68-.02-1.02-.06C3.44 20.29 5.7 21 8.12 21c7.34 0 11.35-6.09 11.35-11.35 0-.17 0-.34-.01-.51.78-.56 1.45-1.26 1.99-2.02z"/></svg></a>
+                        <a href="#" class="text-gray-400 hover:text-white" aria-label="Instagram"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.148 3.227-1.667 4.771-4.919 4.919-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-3.252-.148-4.771-1.691-4.919-4.919-.058-1.265-.07-1.646-.07-4.85s.012-3.584.07-4.85c.148-3.227 1.667 4.771 4.919 4.919 1.266-.058 1.646.07 4.85-.07M12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12s.014 3.667.072 4.947c.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24s3.667-.014 4.947-.072c4.358-.2 6.78-2.618 6.98-6.98C23.986 15.667 24 15.259 24 12s-.014-3.667-.072-4.947c-.2-4.358-2.618-6.78-6.98-6.98C15.667.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/></svg></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-4">Quick Links</h4>
+                    <ul class="space-y-3">
+                        <li><a href="index.html" class="text-gray-300 hover:text-white transition">Home</a></li>
+                        <li><a href="listings.html" class="text-gray-300 hover:text-white transition">For Buyers</a></li>
+                        <li><a href="listings.html" class="text-gray-300 hover:text-white transition">For Tenants</a></li>
+                        <li><a href="sell_property.html" class="text-gray-300 hover:text-white transition">List Your Property</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-4">Company</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-300 hover:text-white transition">About Us</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition">Contact Us</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition">Privacy Policy</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-4">Popular Tools</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" id="footerBudgetCalcBtn" class="text-gray-300 hover:text-white transition">Budget Calculator</a></li>
+                        <li><a href="#" id="footerEmiCalcBtn" class="text-gray-300 hover:text-white transition">EMI Calculator</a></li>
+                        <li><a href="#" id="footerEligibilityCalcBtn" class="text-gray-300 hover:text-white transition">Loan Eligibility</a></li>
+                        <li><a href="#" id="footerAreaConvBtn" class="text-gray-300 hover:text-white transition">Area Converter</a></li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="border-t border-gray-700 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 Property Master. All rights reserved.</p>
+            </div>
+
+        </div>
+    </footer>
+    
+    <div id="loginModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 modal-backdrop flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full relative">
+            <button id="closeLoginModalBtn" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <h2 id="modalTitle" class="text-2xl font-bold custom-dark-blue-text text-center mb-6">Login</h2>
+            
+            <div id="loginView">
+                <form id="loginForm">
+                    <div class="mb-4">
+                        <label for="login-email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                        <input type="email" id="login-email" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-orange-500 focus:border-orange-500 sm:text-sm" required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="login-password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="login-password" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-orange-500 focus:border-orange-500 sm:text-sm" required>
+                    </div>
+                    <button type="submit" class="w-full custom-orange text-white font-bold py-2 px-4 rounded-full hover:bg-orange-600 transition">Continue</button>
+                </form>
+                <div class="my-6 flex items-center">
+                    <div class="flex-grow border-t border-gray-300"></div>
+                    <span class="flex-shrink mx-4 text-gray-500">OR</span>
+                    <div class="flex-grow border-t border-gray-300"></div>
+                </div>
+                <button type="button" id="googleLoginBtn" class="w-full flex justify-center items-center py-2 px-4 border border-gray-300 rounded-full shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                    <img class="w-5 h-5 mr-2" src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google logo">
+                    Log in with Google
+                </button>
+                <p class="text-sm text-center text-gray-600 mt-6">
+                    Don't have an account? 
+                    <a href="#" id="showSignUp" class="font-medium custom-orange-text hover:underline">Sign Up</a>
+                </p>
+            </div>
+
+            <div id="signUpView" class="hidden">
+                 <form id="signUpForm">
+                    <div class="mb-4">
+                        <label for="signup-name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                        <input type="text" id="signup-name" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-orange-500 focus:border-orange-500 sm:text-sm">
+                    </div>
+                    <div class="mb-4">
+                        <label for="signup-email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                        <input type="email" id="signup-email" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-orange-500 focus:border-orange-500 sm:text-sm" required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="signup-password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="signup-password" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-orange-500 focus:border-orange-500 sm:text-sm" required minlength="6">
+                    </div>
+                    <button type="submit" class="w-full custom-orange text-white font-bold py-2 px-4 rounded-full hover:bg-orange-600 transition">Create Account</button>
+                </form>
+                 <div class="my-6 flex items-center">
+                    <div class="flex-grow border-t border-gray-300"></div>
+                    <span class="flex-shrink mx-4 text-gray-500">OR</span>
+                    <div class="flex-grow border-t border-gray-300"></div>
+                </div>
+                <button type="button" id="googleSignupBtn" class="w-full flex justify-center items-center py-2 px-4 border border-gray-300 rounded-full shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                    <img class="w-5 h-5 mr-2" src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google logo">
+                    Sign up with Google
+                </button>
+                 <p class="text-sm text-center text-gray-600 mt-6">
+                    Already have an account? 
+                    <a href="#" id="showLogin" class="font-medium custom-orange-text hover:underline">Log In</a>
+                </p>
+            </div>
+            <p class="text-xs text-gray-500 text-center mt-4">By continuing, you agree to our Terms of Service and Privacy Policy.</p>
+        </div>
+    </div>
+    
+    <div id="budgetModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 modal-backdrop flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-2xl p-8 max-w-3xl w-full relative">
+            <button id="closeBudgetModalBtn" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <h2 class="text-3xl font-bold custom-dark-blue-text mb-8">Check your home buying budget</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+                <div class="space-y-8">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="font-semibold text-gray-700">Savings for buying home</label>
+                            <span id="savingsValue" class="font-bold custom-dark-blue-text text-lg">₹ 20,00,000</span>
+                        </div>
+                        <input id="savingsSlider" type="range" min="0" max="200000000" step="100000" value="2000000" class="w-full">
+                        <div class="flex justify-between text-sm text-gray-500 mt-1">
+                            <span>₹ 0</span>
+                            <span>₹ 20 Cr</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="font-semibold text-gray-700">EMI you can afford</label>
+                            <span id="emiValue" class="font-bold custom-dark-blue-text text-lg">₹ 20,000</span>
+                        </div>
+                        <input id="emiSlider" type="range" min="1000" max="1000000" step="1000" value="20000" class="w-full">
+                        <div class="flex justify-between text-sm text-gray-500 mt-1">
+                            <span>₹ 1,000</span>
+                            <span>₹ 10 Lacs</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="font-semibold text-gray-700">Preffered loan tenure</label>
+                            <span id="tenureValue" class="font-bold custom-dark-blue-text text-lg">20 Years</span>
+                        </div>
+                        <input id="tenureSlider" type="range" min="1" max="30" step="1" value="20" class="w-full">
+                        <div class="flex justify-between text-sm text-gray-500 mt-1">
+                            <span>1 yr</span>
+                            <span>30 yrs</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col items-center justify-center bg-gray-50 rounded-lg p-8">
+                    <p class="text-lg text-gray-700 mb-2">Your home budget</p>
+                    <p id="homeBudgetResult" class="text-4xl font-extrabold custom-dark-blue-text">40 - 45 lacs</p>
+                </div>
+            </div>
+            <p class="text-xs text-gray-500 mt-6">*Estimated budget is calculated at an average interest rate of 8.75%</p>
+        </div>
+    </div>
+
+    <div id="emiModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 modal-backdrop flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-2xl p-8 max-w-4xl w-full relative">
+            <button id="closeEmiModalBtn" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <div class="grid grid-cols-3 gap-4 mb-8">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Loan amount</label>
+                            <input type="number" id="loanAmountInput" value="3000000" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                         <div>
+                            <label class="block text-sm font-medium text-gray-700">Tenure</label>
+                            <input type="number" id="tenureInput" value="20" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                         <div>
+                            <label class="block text-sm font-medium text-gray-700">Rate of interest</label>
+                            <input type="number" id="interestRateInput" step="0.1" value="8.9" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                    </div>
+                    <div class="relative w-64 h-64 mx-auto">
+                        <canvas id="emiChart"></canvas>
+                    </div>
+                     <div class="flex justify-center space-x-8 mt-4 text-sm">
+                         <div class="flex items-center">
+                             <span class="w-4 h-4 rounded-full bg-[#040459] mr-2"></span>
+                             <span>Principal Amount</span>
+                         </div>
+                         <div class="flex items-center">
+                             <span class="w-4 h-4 rounded-full custom-orange mr-2"></span>
+                             <span>Interest Amount</span>
+                         </div>
+                     </div>
+                </div>
+                <div class="flex flex-col justify-center items-center text-center">
+                    <p class="text-lg text-gray-600">Monthly EMI</p>
+                    <p id="monthlyEmiResult" class="text-5xl font-bold custom-dark-blue-text my-2">₹ 26,800</p>
+                    <p class="text-lg text-gray-600 mt-6">Total Payable amount</p>
+                    <p id="totalPayableResult" class="text-2xl font-semibold custom-dark-blue-text">₹ 64,31,790</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="eligibilityModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 modal-backdrop flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-2xl p-8 max-w-5xl w-full relative">
+             <button id="closeEligibilityModalBtn" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="pr-8">
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Number of Borrowers</label>
+                        <div class="flex">
+                            <button class="px-4 py-2 border border-gray-300 rounded-l-md bg-gray-200">One</button>
+                            <button class="px-4 py-2 border border-gray-300 rounded-r-md">Two</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="ageInput" class="block text-sm font-medium text-gray-700">Your Age</label>
+                            <input type="number" id="ageInput" value="35" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                         <div>
+                            <label for="occupationInput" class="block text-sm font-medium text-gray-700">Occupation</label>
+                            <select id="occupationInput" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                                <option>Salaried</option>
+                                <option>Self-Employed</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="netIncomeInput" class="block text-sm font-medium text-gray-700">Net income</label>
+                            <input type="number" id="netIncomeInput" value="100000" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="existingEmiInput" class="block text-sm font-medium text-gray-700">Existing Monthly EMI</label>
+                            <input type="number" id="existingEmiInput" value="10000" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="eligibilityInterestRateInput" class="block text-sm font-medium text-gray-700">Rate of Interest</label>
+                            <input type="number" id="eligibilityInterestRateInput" step="0.1" value="8.9" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                         <div>
+                            <label for="eligibilityTenureInput" class="block text-sm font-medium text-gray-700">Tenure</label>
+                            <input type="number" id="eligibilityTenureInput" value="20" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                    </div>
+                    <button id="calculateEligibilityBtn" class="mt-8 w-full custom-orange text-white font-bold py-3 rounded-lg hover:bg-orange-600 transition">Calculate</button>
+                </div>
+                <div class="border-l pl-8">
+                     <p class="text-center font-semibold text-gray-700 mb-2">Your Estimated Results</p>
+                    <div class="relative h-48 mb-4">
+                         <canvas id="eligibilityChart"></canvas>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg text-center">
+                        <div class="flex justify-around mb-4">
+                            <div>
+                                <p class="text-sm text-gray-600">You could borrow upto</p>
+                                <p id="borrowAmountResult" class="text-xl font-bold custom-dark-blue-text">₹ 0</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Payable Amount</p>
+                                <p id="payableAmountResult" class="text-xl font-bold custom-dark-blue-text">₹ 0</p>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600">Monthly EMI</p>
+                        <p id="eligibilityEmiResult" class="text-3xl font-bold custom-dark-blue-text">₹ 0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="areaModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 modal-backdrop flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-2xl p-8 max-w-xl w-full relative">
+            <button id="closeAreaModalBtn" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <h2 class="text-3xl font-bold custom-dark-blue-text mb-2">Area Converter</h2>
+            <p class="text-gray-500 mb-6">Enter the value and select desired unit</p>
+            
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                     <div>
+                        <label class="block text-sm font-medium text-gray-700">From</label>
+                        <select id="fromUnit" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                            </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">To</label>
+                        <select id="toUnit" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                             </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 items-end">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Value</label>
+                        <input type="number" id="areaInput" value="1" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                     <div class="text-center">
+                        <button id="swapUnitsBtn" class="p-2 border rounded-md hover:bg-gray-100">
+                            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="pt-4">
+                    <p class="text-lg text-gray-700">Result</p>
+                    <p id="areaResult" class="text-3xl font-bold custom-dark-blue-text">1.00</p>
+                </div>
+            </div>
+             <p class="text-xs text-gray-500 mt-6">*This tool is for informational purposes only</p>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Supabase Client Initialization ---
+        const SUPABASE_URL = 'https://rororukgjpbolpfvping.supabase.co'; 
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvcm9ydWtnanBib2xwZnZwaW5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE1NDg2NDEsImV4cCI6MjA3NzEyNDY0MX0.x1vBFvQ-g5yQwXwjTkYFmTUNR9SZZWsWW-YB326HxMg'; 
+
+        let supabaseClient = null;
+        if (typeof supabase !== 'undefined' && supabase.createClient) {
+             try {
+                 supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                 console.log('Supabase Initialized:', supabaseClient);
+             } catch (error) {
+                 console.error('Error initializing Supabase:', error);
+             }
+        } else {
+            console.error('Supabase client library (supabase.js) not found. Make sure the script tag is included correctly in the <head>.');
+        }
+        
+        let currentUser = null; // **Global variable to hold user state**
+
+        // --- Auth State Change Listener (Runs immediately) ---
+        if (supabaseClient) {
+            supabaseClient.auth.onAuthStateChange((event, session) => {
+                console.log('Auth State Changed (index.html):', event, session);
+                if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+                    currentUser = session?.user ?? null; // **FIX: Update global user variable**
+                    console.log('User signed in or session refreshed (index.html):', currentUser);
+                } else if (event === 'SIGNED_OUT') {
+                    currentUser = null; // **FIX: Clear global user variable**
+                    console.log('User signed out (index.html)');
+                }
+                // Update UI based on auth state *after* DOM is loaded
+                document.addEventListener('DOMContentLoaded', () => {
+                     updateUserUI(currentUser);
+                });
+            });
+        } else {
+             console.error("Supabase client not available for auth state listener.");
+        }
+
+
+        // --- Wait for DOM to Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+
+            lucide.createIcons();
+            
+            // --- Common Elements ---
+            const mainContent = document.getElementById('main-content');
+            
+            // --- Login/Signup Modal Logic ---
+            const loginBtn = document.getElementById('loginBtn');
+            const loginModal = document.getElementById('loginModal');
+            const closeLoginModalBtn = document.getElementById('closeLoginModalBtn');
+            const loginView = document.getElementById('loginView');
+            const signUpView = document.getElementById('signUpView');
+            const showSignUp = document.getElementById('showSignUp');
+            const showLogin = document.getElementById('showLogin');
+            const modalTitle = document.getElementById('modalTitle');
+            const loginForm = document.getElementById('loginForm');
+            const signUpForm = document.getElementById('signUpForm');
+            const googleLoginBtn = document.getElementById('googleLoginBtn');
+            const googleSignupBtn = document.getElementById('googleSignupBtn');
+            
+            // --- User Menu Elements ---
+            const userMenu = document.getElementById('userMenu');
+            const userMenuEmail = document.getElementById('userMenuEmail');
+            const signOutBtn = document.getElementById('signOutBtn');
+
+
+            const openLoginModal = (e) => {
+                 if (e) e.preventDefault(); 
+                 if (!loginModal || !mainContent) {
+                     console.error("Login modal or main content not found");
+                     return; 
+                 }
+                loginModal.classList.remove('hidden');
+                mainContent.classList.add('filter', 'blur-sm');
+                console.log("openLoginModal function executed"); 
+            };
+            
+            const closeLoginModal = () => {
+                 if (!loginModal || !mainContent) return; 
+                loginModal.classList.add('hidden');
+                mainContent.classList.remove('filter', 'blur-sm');
+                if(loginView && signUpView && modalTitle) {
+                    signUpView.classList.add('hidden');
+                    loginView.classList.remove('hidden');
+                    modalTitle.textContent = 'Login';
+                }
+            };
+            
+            // **NEW: Function to update UI based on login state**
+            const updateUserUI = (user) => {
+                 if (user) {
+                     // User is logged in
+                     if(userMenuEmail) userMenuEmail.textContent = user.email;
+                } else {
+                     // User is logged out
+                     if(userMenu) userMenu.classList.add('hidden'); // Ensure menu is hidden on logout
+                }
+            };
+
+            // **MODIFIED: loginBtn listener now checks auth state**
+            if (loginBtn) {
+                 console.log("Login button found, attaching listener."); 
+                 loginBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (currentUser) {
+                        // User is logged in, show user menu
+                        if(userMenu) userMenu.classList.toggle('hidden');
+                    } else {
+                        // User is not logged in, show login modal
+                        openLoginModal();
+                    }
+                });
+            } else {
+                console.error("Login button (#loginBtn) not found.");
+            }
+            
+            // **NEW: Sign Out Button Listener**
+            if (signOutBtn) {
+                 signOutBtn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    if (!supabaseClient) return;
+                    try {
+                        const { error } = await supabaseClient.auth.signOut();
+                        if (error) throw error;
+                        // onAuthStateChange will set currentUser to null and call updateUserUI
+                        alert('You have been signed out.');
+                    } catch (error) {
+                         console.error('Sign out error:', error);
+                        alert(`Sign out failed: ${error.message}`);
+                    }
+                 });
+            }
+
+            if (closeLoginModalBtn) closeLoginModalBtn.addEventListener('click', closeLoginModal);
+            if (loginModal) loginModal.addEventListener('click', (e) => {
+                 if (e.target === loginModal) { 
+                     closeLoginModal();
+                 }
+            });
+
+            if (showSignUp) {
+                showSignUp.addEventListener('click', (e) => {
+                    e.preventDefault();
+                     if (!loginView || !signUpView || !modalTitle) return; 
+                    loginView.classList.add('hidden');
+                    signUpView.classList.remove('hidden');
+                    modalTitle.textContent = 'Sign Up';
+                });
+            }
+
+           if (showLogin) {
+                showLogin.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (!loginView || !signUpView || !modalTitle) return; 
+                    signUpView.classList.add('hidden');
+                    loginView.classList.remove('hidden');
+                    modalTitle.textContent = 'Login';
+                });
+            }
+
+            // --- Authentication Handlers ---
+            async function handleSignup(event) {
+                event.preventDefault();
+                const emailInput = document.getElementById('signup-email');
+                const passwordInput = document.getElementById('signup-password');
+
+                if (!emailInput || !passwordInput || !supabaseClient) {
+                    console.error("Signup form elements or Supabase client missing.");
+                    alert("An error occurred. Please try again later.");
+                    return;
+                } 
+
+                const email = emailInput.value;
+                const password = passwordInput.value;
+
+                try {
+                    const { data, error } = await supabaseClient.auth.signUp({
+                        email: email,
+                        password: password,
+                    });
+
+                    if (error) throw error;
+                    
+                    console.log('Signup successful:', data);
+                    alert('Signup successful! Please check your email to verify your account.'); 
+                    closeLoginModal(); 
+
+                } catch (error) {
+                    console.error('Signup error:', error);
+                    alert(`Signup failed: ${error.message}`);
+                }
+            }
+
+             async function handleLogin(event) {
+                event.preventDefault();
+                const emailInput = document.getElementById('login-email');
+                const passwordInput = document.getElementById('login-password');
+
+                if (!emailInput || !passwordInput || !supabaseClient) {
+                     console.error("Login form elements or Supabase client missing.");
+                     alert("An error occurred. Please try again later.");
+                     return;
+                }
+
+                const email = emailInput.value;
+                const password = passwordInput.value;
+
+                try {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({
+                        email: email,
+                        password: password,
+                    });
+
+                    if (error) throw error;
+                    
+                    console.log('Login successful:', data);
+                    alert('Login successful!');
+                    closeLoginModal(); 
+
+                } catch (error) {
+                    console.error('Login error:', error);
+                    alert(`Login failed: ${error.message}`);
+                }
+            }
+
+            async function handleGoogleAuth() {
+                 console.log("handleGoogleAuth called"); 
+                 if (!supabaseClient) {
+                     console.error("Supabase client not initialized for Google Auth.");
+                     alert("Authentication service is unavailable. Please try again later.");
+                     return;
+                 }
+                try {
+                     console.log("Attempting signInWithOAuth..."); 
+                     const { data, error } = await supabaseClient.auth.signInWithOAuth({
+                         provider: 'google',
+                         options: {
+                             redirectTo: window.location.href // **FIX: Redirect back to this specific page**
+                         }
+                     });
+                      console.log("signInWithOAuth response:", { data, error }); 
+                    if (error) throw error;
+                    // User will be redirected to Google by Supabase
+
+                } catch (error) {
+                     console.error('Google Auth error:', error);
+                      alert(`Google Sign-In failed: ${error.message}`);
+                }
+            }
+
+
+            // Attach Auth Listeners
+             if (signUpForm) {
+                 console.log("Attaching listener to signUpForm"); 
+                 signUpForm.addEventListener('submit', handleSignup);
+             } else {
+                 console.error("signUpForm not found");
+             }
+             if (loginForm) {
+                 console.log("Attaching listener to loginForm"); 
+                 loginForm.addEventListener('submit', handleLogin);
+             } else {
+                 console.error("loginForm not found");
+             }
+             if (googleSignupBtn) {
+                 console.log("Attaching listener to googleSignupBtn"); 
+                 googleSignupBtn.addEventListener('click', handleGoogleAuth);
+             } else {
+                  console.error("googleSignupBtn not found");
+             }
+             if (googleLoginBtn) {
+                  console.log("Attaching listener to googleLoginBtn"); 
+                  googleLoginBtn.addEventListener('click', handleGoogleAuth);
+             } else {
+                   console.error("googleLoginBtn not found");
+             }
+
+
+            // Check initial session state (moved inside DOMContentLoaded)
+            async function checkUserSession() {
+                 if (!supabaseClient) return;
+                 try {
+                     const { data, error } = await supabaseClient.auth.getSession();
+                     if (error) throw error;
+                     
+                     currentUser = data.session?.user ?? null; // **FIX: Set global user variable on load**
+                     console.log("checkUserSession() User:", currentUser);
+                     updateUserUI(currentUser); // **FIX: Update UI based on initial session**
+
+                 } catch(error) {
+                      console.error("Error getting session:", error);
+                 }
+            }
+            checkUserSession(); // Call this function on page load
+            
+
+            // --- Budget Calculator Modal Logic ---
+            const budgetCalcBtn = document.getElementById('budgetCalcBtn');
+            const budgetModal = document.getElementById('budgetModal');
+            const closeBudgetModalBtn = document.getElementById('closeBudgetModalBtn');
+            const savingsSlider = document.getElementById('savingsSlider');
+            const emiSlider = document.getElementById('emiSlider');
+            const tenureSlider = document.getElementById('tenureSlider');
+            const savingsValue = document.getElementById('savingsValue');
+            const emiValue = document.getElementById('emiValue');
+            const tenureValue = document.getElementById('tenureValue');
+            const homeBudgetResult = document.getElementById('homeBudgetResult');
+
+            const openBudgetModal = () => {
+                 if (!budgetModal || !mainContent) return; 
+                budgetModal.classList.remove('hidden');
+                mainContent.classList.add('filter', 'blur-sm');
+            };
+
+            const closeBudgetModal = () => {
+                 if (!budgetModal || !mainContent) return; 
+                budgetModal.classList.add('hidden');
+                mainContent.classList.remove('filter', 'blur-sm');
+            };
+            
+            const formatCurrency = (value) => {
+                const num = Number(value);
+                if (isNaN(num)) return '₹ 0'; 
+                return `₹ ${num.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+            };
+            
+            const formatCurrencyShort = (value) => {
+                const num = Number(value);
+                 if (isNaN(num)) return '0'; 
+                if (num >= 10000000) {
+                    return `${(num / 10000000).toFixed(2)} Cr`;
+                } else if (num >= 100000) {
+                     return `${(num / 100000).toFixed(2)} L`;
+                } else {
+                     return `${(num / 1000).toFixed(0)} K`;
+                }
+            }
+
+
+            const calculateBudget = () => {
+                 if (!savingsSlider || !emiSlider || !tenureSlider || !savingsValue || !emiValue || !tenureValue || !homeBudgetResult) return;
+
+                const savings = parseFloat(savingsSlider.value);
+                const emi = parseFloat(emiSlider.value);
+                const tenureYears = parseInt(tenureSlider.value);
+
+                savingsValue.textContent = formatCurrency(savings);
+                emiValue.textContent = formatCurrency(emi);
+                tenureValue.textContent = `${tenureYears} Years`;
+
+                const annualRate = 8.75;
+                const monthlyRate = (annualRate / 100) / 12;
+                const tenureMonths = tenureYears * 12;
+
+                if (monthlyRate === 0 || isNaN(monthlyRate)) { 
+                     homeBudgetResult.textContent = formatCurrency(savings);
+                     return;
+                }
+
+                const loanAmount = emi * (Math.pow(1 + monthlyRate, tenureMonths) - 1) / (monthlyRate * Math.pow(1 + monthlyRate, tenureMonths));
+                 if (isNaN(loanAmount)) { 
+                     homeBudgetResult.textContent = formatCurrency(savings); 
+                     return;
+                 }
+                const totalBudget = savings + loanAmount;
+                
+                const lowerBound = totalBudget * 0.95;
+                const upperBound = totalBudget * 1.05;
+
+                homeBudgetResult.textContent = `${formatCurrencyShort(lowerBound)} - ${formatCurrencyShort(upperBound)}`;
+            };
+
+            if (budgetCalcBtn) budgetCalcBtn.addEventListener('click', openBudgetModal);
+            if (closeBudgetModalBtn) closeBudgetModalBtn.addEventListener('click', closeBudgetModal);
+            if (budgetModal) budgetModal.addEventListener('click', (e) => e.target === budgetModal && closeBudgetModal());
+            
+            [savingsSlider, emiSlider, tenureSlider].forEach(slider => {
+                if(slider) slider.addEventListener('input', calculateBudget);
+            });
+
+            if(savingsSlider) calculateBudget(); // Initial calculation only if calculator exists
+
+            // --- EMI Calculator Modal Logic ---
+            const emiCalcBtn = document.getElementById('emiCalcBtn');
+            const emiModal = document.getElementById('emiModal');
+            const closeEmiModalBtn = document.getElementById('closeEmiModalBtn');
+            const loanAmountInput = document.getElementById('loanAmountInput');
+            const tenureInput = document.getElementById('tenureInput');
+            const interestRateInput = document.getElementById('interestRateInput');
+            const monthlyEmiResult = document.getElementById('monthlyEmiResult');
+            const totalPayableResult = document.getElementById('totalPayableResult');
+            const emiChartCanvas = document.getElementById('emiChart')?.getContext('2d'); 
+            let emiChart;
+
+            const openEmiModal = () => {
+                 if (!emiModal || !mainContent) return; 
+                emiModal.classList.remove('hidden');
+                mainContent.classList.add('filter', 'blur-sm');
+                calculateAndDisplayEMI(); 
+            };
+
+            const closeEmiModal = () => {
+                 if (!emiModal || !mainContent) return; 
+                emiModal.classList.add('hidden');
+                mainContent.classList.remove('filter', 'blur-sm');
+            };
+
+            const calculateAndDisplayEMI = () => {
+                 if (!loanAmountInput || !tenureInput || !interestRateInput || !monthlyEmiResult || !totalPayableResult) return;
+
+                const principal = parseFloat(loanAmountInput.value) || 0;
+                const tenureYears = parseInt(tenureInput.value) || 0;
+                const annualRate = parseFloat(interestRateInput.value) || 0;
+
+                if (principal <= 0 || tenureYears <= 0 || annualRate <= 0) {
+                    monthlyEmiResult.textContent = '₹ 0';
+                    totalPayableResult.textContent = '₹ 0';
+                    updateEmiChart(0, 0);
+                    return;
+                }
+                
+                const monthlyRate = annualRate / 12 / 100;
+                const tenureMonths = tenureYears * 12;
+                
+                const emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, tenureMonths)) / (Math.pow(1 + monthlyRate, tenureMonths) - 1);
+                
+                if (isNaN(emi)) { 
+                     monthlyEmiResult.textContent = '₹ 0';
+                     totalPayableResult.textContent = '₹ 0';
+                     updateEmiChart(0, 0);
+                     return;
+                }
+                
+                const totalPayable = emi * tenureMonths;
+                const totalInterest = totalPayable - principal;
+
+                monthlyEmiResult.textContent = `₹ ${Math.round(emi).toLocaleString('en-IN')}`;
+                totalPayableResult.textContent = `₹ ${Math.round(totalPayable).toLocaleString('en-IN')}`;
+
+                updateEmiChart(principal, totalInterest);
+            };
+            
+            const updateEmiChart = (principal, interest) => {
+                if (!emiChartCanvas) return; 
+                 const p = Number.isFinite(principal) ? principal : 0;
+                 const i = Number.isFinite(interest) ? interest : 0;
+
+                if (emiChart) {
+                    emiChart.data.datasets[0].data = [p, i];
+                    emiChart.update();
+                } else {
+                    emiChart = new Chart(emiChartCanvas, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Principal Amount', 'Interest Amount'],
+                            datasets: [{
+                                data: [p, i], 
+                                backgroundColor: ['#040459', '#FF7142'],
+                                borderColor: ['#FFFFFF'],
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '50%',
+                            plugins: {
+                                legend: {
+                                    display: false
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            let label = context.label || '';
+                                            if (label) {
+                                                label += ': ';
+                                            }
+                                            if (context.parsed !== null && typeof context.parsed === 'number') { 
+                                                label += `₹ ${context.parsed.toLocaleString('en-IN')}`;
+                                            } else {
+                                                 label += '₹ 0'; 
+                                            }
+                                            return label;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            };
+            if (emiCalcBtn) emiCalcBtn.addEventListener('click', openEmiModal);
+            if (closeEmiModalBtn) closeEmiModalBtn.addEventListener('click', closeEmiModal);
+            if (emiModal) emiModal.addEventListener('click', (e) => e.target === emiModal && closeEmiModal());
+
+            [loanAmountInput, tenureInput, interestRateInput].forEach(input => {
+                if(input) input.addEventListener('input', calculateAndDisplayEMI);
+            });
+            
+            // --- Loan Eligibility Calculator Modal Logic ---
+            const eligibilityCalcBtn = document.getElementById('eligibilityCalcBtn');
+            const eligibilityModal = document.getElementById('eligibilityModal');
+            const closeEligibilityModalBtn = document.getElementById('closeEligibilityModalBtn');
+            const ageInput = document.getElementById('ageInput');
+            const netIncomeInput = document.getElementById('netIncomeInput');
+            const existingEmiInput = document.getElementById('existingEmiInput');
+            const eligibilityInterestRateInput = document.getElementById('eligibilityInterestRateInput');
+            const eligibilityTenureInput = document.getElementById('eligibilityTenureInput');
+            const calculateEligibilityBtn = document.getElementById('calculateEligibilityBtn');
+            const borrowAmountResult = document.getElementById('borrowAmountResult');
+            const payableAmountResult = document.getElementById('payableAmountResult');
+            const eligibilityEmiResult = document.getElementById('eligibilityEmiResult');
+            const eligibilityChartCanvas = document.getElementById('eligibilityChart')?.getContext('2d'); 
+            let eligibilityChart;
+
+            const openEligibilityModal = () => {
+                 if (!eligibilityModal || !mainContent) return; 
+                eligibilityModal.classList.remove('hidden');
+                mainContent.classList.add('filter', 'blur-sm');
+                calculateAndDisplayEligibility();
+            };
+
+            const closeEligibilityModal = () => {
+                 if (!eligibilityModal || !mainContent) return; 
+                eligibilityModal.classList.add('hidden');
+                mainContent.classList.remove('filter', 'blur-sm');
+            };
+            
+            const calculateAndDisplayEligibility = () => {
+                 if(!netIncomeInput || !existingEmiInput || !eligibilityTenureInput || !eligibilityInterestRateInput || !borrowAmountResult || !payableAmountResult || !eligibilityEmiResult) return;
+
+                const netIncome = parseFloat(netIncomeInput.value) || 0;
+                const existingEMI = parseFloat(existingEmiInput.value) || 0;
+                const tenureYears = parseInt(eligibilityTenureInput.value) || 0;
+                const annualRate = parseFloat(eligibilityInterestRateInput.value) || 0;
+                
+                const maxAllowedEMI = (netIncome * 0.5) - existingEMI;
+
+                if (maxAllowedEMI <= 0 || tenureYears <= 0 || annualRate <= 0) {
+                    borrowAmountResult.textContent = '₹ 0';
+                    payableAmountResult.textContent = '₹ 0';
+                    eligibilityEmiResult.textContent = '₹ 0';
+                    updateEligibilityChart(0, 0); 
+                    return;
+                }
+
+                const monthlyRate = annualRate / 12 / 100;
+                const tenureMonths = tenureYears * 12;
+
+                const loanAmount = maxAllowedEMI * (Math.pow(1 + monthlyRate, tenureMonths) - 1) / (monthlyRate * Math.pow(1 + monthlyRate, tenureMonths));
+                 if (isNaN(loanAmount)) { 
+                     borrowAmountResult.textContent = '₹ 0';
+                     payableAmountResult.textContent = '₹ 0';
+                     eligibilityEmiResult.textContent = '₹ 0';
+                     updateEligibilityChart(0, 0);
+                     return;
+                 }
+                const totalPayable = maxAllowedEMI * tenureMonths;
+
+                borrowAmountResult.textContent = formatCurrency(loanAmount);
+                payableAmountResult.textContent = formatCurrency(totalPayable);
+                eligibilityEmiResult.textContent = formatCurrency(maxAllowedEMI);
+                
+                updateEligibilityChart(loanAmount, tenureYears); 
+            };
+            
+            const updateEligibilityChart = (loanAmount, tenureYears) => {
+                 if (!eligibilityChartCanvas) return; 
+                 const validLoanAmount = Number.isFinite(loanAmount) ? loanAmount : 0;
+                 const validTenureYears = Number.isFinite(tenureYears) && tenureYears > 0 ? tenureYears : 0;
+                 
+                 const labels = Array.from({ length: validTenureYears + 1 }, (_, i) => i);
+                 const data = labels.map(year => {
+                     let remaining = validLoanAmount;
+                     if (year > 0 && validTenureYears > 0) { 
+                         const paymentsMade = year * 12;
+                         const annualRateVal = parseFloat(eligibilityInterestRateInput?.value) || 0; 
+                         const monthlyRate = (annualRateVal) / 12 / 100;
+                         const emiText = eligibilityEmiResult?.textContent || '₹ 0'; 
+                         const emi = parseFloat(emiText.replace(/[^0-9.-]+/g,"")) || 0; 
+                         if (monthlyRate > 0 && !isNaN(emi)) { 
+                             remaining = validLoanAmount * Math.pow(1 + monthlyRate, paymentsMade) - (emi * (Math.pow(1 + monthlyRate, paymentsMade) - 1) / monthlyRate);
+                         } else if (monthlyRate === 0) {
+                             remaining = validLoanAmount - (emi * paymentsMade); 
+                         } else {
+                             remaining = 0; 
+                         }
+                    }
+                    return Math.max(0, remaining/100000); // In Lakhs
+                 });
+
+
+                if (eligibilityChart) {
+                    eligibilityChart.data.labels = labels;
+                    eligibilityChart.data.datasets[0].data = data;
+                    eligibilityChart.update();
+                } else {
+                    eligibilityChart = new Chart(eligibilityChartCanvas, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Loan Balance',
+                                data: data,
+                                borderColor: '#040459',
+                                backgroundColor: 'rgba(255, 113, 66, 0.2)', // Orange fill
+                                fill: true,
+                                tension: 0.1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: { 
+                                    callbacks: {
+                                         label: function(context) {
+                                            let label = context.dataset.label || '';
+                                            if (label) {
+                                                label += ': ';
+                                            }
+                                            if (context.parsed.y !== null) {
+                                                 label += `${context.parsed.y.toFixed(2)} L`;
+                                            }
+                                            return label;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        callback: function(value) { return value + ' L'; }
+                                    }
+                                },
+                                 x: {
+                                    title: {
+                                        display: true,
+                                        text: 'Time (in years)'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            };
+            if(eligibilityCalcBtn) eligibilityCalcBtn.addEventListener('click', openEligibilityModal);
+            if(closeEligibilityModalBtn) closeEligibilityModalBtn.addEventListener('click', closeEligibilityModal);
+            if(eligibilityModal) eligibilityModal.addEventListener('click', (e) => e.target === eligibilityModal && closeEligibilityModal());
+            if(calculateEligibilityBtn) calculateEligibilityBtn.addEventListener('click', calculateAndDisplayEligibility);
+            
+            // --- Area Converter Modal Logic ---
+            const areaConvBtn = document.getElementById('areaConvBtn');
+            const areaModal = document.getElementById('areaModal');
+            const closeAreaModalBtn = document.getElementById('closeAreaModalBtn');
+            const fromUnit = document.getElementById('fromUnit');
+            const toUnit = document.getElementById('toUnit');
+            const areaInput = document.getElementById('areaInput');
+            const swapUnitsBtn = document.getElementById('swapUnitsBtn');
+            const areaResult = document.getElementById('areaResult');
+
+             const baseConversionToSqFt = {
+                 'Square Feet': 1,
+                 'Square Meter': 10.7639,
+                 'Square Yard (Gaj)': 9,
+                 'Acre': 43560,
+                 'Hectare': 107639,
+                 'Bigha': 27000, 
+                 'Cent': 435.6
+            };
+
+            const openAreaModal = () => {
+                 if (!areaModal || !mainContent) return; 
+                areaModal.classList.remove('hidden');
+                mainContent.classList.add('filter', 'blur-sm');
+            };
+
+            const closeAreaModal = () => {
+                 if (!areaModal || !mainContent) return; 
+                areaModal.classList.add('hidden');
+                mainContent.classList.remove('filter', 'blur-sm');
+            };
+            
+            const populateUnits = () => {
+                 if (!fromUnit || !toUnit) return;
+                 if (fromUnit.options.length > 1) return; 
+                 for (const unit in baseConversionToSqFt) { 
+                    fromUnit.innerHTML += `<option value="${unit}">${unit}</option>`;
+                    toUnit.innerHTML += `<option value="${unit}">${unit}</option>`;
+                 }
+                 toUnit.value = "Square Meter"; 
+            };
+
+            const calculateArea = () => {
+                 if (!fromUnit || !toUnit || !areaInput || !areaResult) return;
+
+                const from = fromUnit.value;
+                const to = toUnit.value;
+                const input = parseFloat(areaInput.value) || 0;
+
+                if (input === 0) {
+                    areaResult.textContent = '0.0000'; 
+                    return;
+                }
+                if (!baseConversionToSqFt[from] || !baseConversionToSqFt[to]) { 
+                     console.error("Invalid unit selected");
+                     areaResult.textContent = 'Error';
+                     return;
+                }
+                const valueInSqFt = input * baseConversionToSqFt[from];
+                const result = valueInSqFt / baseConversionToSqFt[to];
+                
+                areaResult.textContent = result.toFixed(4); 
+            };
+            
+            if(swapUnitsBtn) {
+                swapUnitsBtn.addEventListener('click', () => {
+                     if (!fromUnit || !toUnit) return; 
+                    const temp = fromUnit.value;
+                    fromUnit.value = toUnit.value;
+                    toUnit.value = temp;
+                    calculateArea();
+                });
+            }
+            
+            if(areaConvBtn) areaConvBtn.addEventListener('click', openAreaModal);
+            if(closeAreaModalBtn) closeAreaModalBtn.addEventListener('click', closeAreaModal);
+            if(areaModal) areaModal.addEventListener('click', (e) => e.target === areaModal && closeAreaModal());
+            
+            [fromUnit, toUnit, areaInput].forEach(el => {
+                if(el) el.addEventListener('input', calculateArea);
+            });
+
+            populateUnits();
+            if(areaInput) calculateArea(); // Initial calculation
+
+
+            // --- START: NEW FOOTER TOOL LINKS ---
+            // These listeners connect your new footer links to the modal functions
+            const footerBudgetCalcBtn = document.getElementById('footerBudgetCalcBtn');
+            const footerEmiCalcBtn = document.getElementById('footerEmiCalcBtn');
+            const footerEligibilityCalcBtn = document.getElementById('footerEligibilityCalcBtn');
+            const footerAreaConvBtn = document.getElementById('footerAreaConvBtn');
+
+            if(footerBudgetCalcBtn) footerBudgetCalcBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                openBudgetModal();
+            });
+            if(footerEmiCalcBtn) footerEmiCalcBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                openEmiModal();
+            });
+            if(footerEligibilityCalcBtn) footerEligibilityCalcBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                openEligibilityModal();
+            });
+            if(footerAreaConvBtn) footerAreaConvBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                openAreaModal();
+            });
+            // --- END: NEW FOOTER TOOL LINKS ---
+
+
+            // --- Search Bar Category Selection Logic ---
+            const categoryButtonsContainer = document.getElementById('categoryButtons');
+            const searchButton = document.getElementById('searchButton');
+            let selectedCategory = 'Buy'; 
+
+            if (categoryButtonsContainer) {
+                const categoryButtons = categoryButtonsContainer.querySelectorAll('.category-btn');
+                categoryButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        categoryButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        selectedCategory = button.getAttribute('data-category');
+                        console.log('Selected category:', selectedCategory); 
+                    });
+                });
+            }
+
+            if (searchButton) {
+                searchButton.addEventListener('click', () => {
+                    const searchInput = document.getElementById('searchInput'); 
+                    const searchTerm = searchInput ? searchInput.value : ''; 
+                    console.log(`Searching for ${selectedCategory} with term: ${searchTerm}`); 
+                    // This is the functionality you asked for
+                    window.location.href = `listings.html?category=${encodeURIComponent(selectedCategory)}&search=${encodeURIComponent(searchTerm)}`;
+                });
+            }
+
+            // --- START: NEW LAUNCHED PROJECTS MODULE (Dynamic Fetching) ---
+
+            const newLaunchSlider = document.getElementById('new-launch-slider');
+            const newLaunchLoader = document.getElementById('new-launch-loader');
+
+            // Helper function to create a new launch card (uses your static style)
+            function createNewLaunchCard(property) {
+                const imageUrl = (property.image_urls && property.image_urls.length > 0)
+                    ? property.image_urls[0]
+                    : 'https://placehold.co/96x96/fed7aa/f97316?text=Proj'; // Placeholder
+
+                // Use the new, more robust formatCurrency function
+                const formattedPrice = formatCurrency(property.price); 
+                const detailUrl = `property_details.html?id=${property.id}`; // Link to a future details page
+
+                // --- THIS IS THE FIX ---
+                // Splits the address by comma, takes the first part, and trims whitespace
+                const societyName = property.address ? property.address.split(',')[0].trim() : 'Unnamed Project';
+                // --- END OF FIX ---
+
+                return `
+                    <div class="bg-white p-6 rounded-2xl shadow-lg flex items-center space-x-4 flex-shrink-0" style="width: 380px;">
+                        <img src="${imageUrl}" alt="${property.address}" class="w-24 h-24 rounded-full object-cover border-4 border-orange-200">
+                        <div>
+                            <h4 class="text-xl font-bold custom-dark-blue-text truncate" title="${property.address}">${societyName}</h4>
+                            <p class="text-gray-500">${property.city || 'City'}, ${property.state || 'State'}</p>
+                            <p class="text-lg font-semibold custom-dark-blue-text my-1">${formattedPrice} | ${property.bhk || 'N/A'} BHK</p>
+                            <a href="${detailUrl}" class="inline-block bg-orange-100 custom-orange-text font-semibold py-2 px-4 rounded-full text-sm hover:bg-orange-200 transition">View Details</a>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Async function to fetch and display new launches
+            async function fetchNewLaunches() {
+                if (!supabaseClient || !newLaunchSlider || !newLaunchLoader) {
+                    console.error("Missing elements for new launches.");
+                    return;
+                }
+
+                try {
+                    // Fetch properties where is_new_launch is true
+                    const { data, error } = await supabaseClient
+                        .from('properties')
+                        .select('*')
+                        .eq('is_new_launch', true) // Your requested filter
+                        .order('created_at', { ascending: false }); // Show newest first
+
+                    if (error) throw error;
+
+                    if (data && data.length > 0) {
+                        // Clear the slider
+                        newLaunchSlider.innerHTML = '';
+                        
+                        // Create and append a card for each property
+                        data.forEach(property => {
+                            const cardHtml = createNewLaunchCard(property);
+                            newLaunchSlider.innerHTML += cardHtml;
+                        });
+                    } else {
+                        // No new launches found
+                        newLaunchLoader.textContent = 'No new launched projects found at this time.';
+                    }
+
+                } catch (error) {
+                    console.error('Error fetching new launches:', error);
+                    newLaunchLoader.textContent = 'Could not load projects. Please try again later.';
+                }
+            }
+
+            // Run the function to fetch properties when the page loads
+            fetchNewLaunches();
+            
+            // --- END: NEW LAUNCHED PROJECTS MODULE ---
+
+        }); // End of DOMContentLoaded listener
+
+    </script>
+</body>
+</html>
